@@ -1,0 +1,5 @@
+numpy>=1.26,<3.0
+pandas>=2.2,<3.0
+scikit-learn>=1.5,<2.0
+gensim>=4.4,<5.0
+torch>=2.2
