@@ -1,0 +1,16 @@
+# 11-11.mn FastText pipeline — Inference / Prediction Configuration
+
+[paths]
+processed_dir = "data/processed"
+artifacts_dir = "artifacts"
+outputs_dir = "outputs"
+logs_dir = "logs"
+
+[predict]
+default_task = "all"
+default_model = "e3"
+default_run_type = "holdout"
+batch_size = 32
+top_k = 3
+min_text_len = 5
+device = "auto"
