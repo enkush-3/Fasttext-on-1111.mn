@@ -1,0 +1,39 @@
+# 11-11.mn FastText pipeline — Preprocessing & Dataset Seal Configuration
+
+[paths]
+raw_csv = "data/raw/1111_dataset.csv"
+processed_dir = "data/processed"
+artifacts_dir = "artifacts"
+outputs_dir = "outputs"
+logs_dir = "logs"
+archive_dir = "outputs/archive"
+agency12_reference = "outputs/archive/research_results/artifacts/agency12"
+
+[dataset]
+raw_sha256 = "42fa59aa3d6e4ebb21ec0959cb6e5948345ea2056dbbf412ec5cb27fb54abf80"
+binary_sample_sha256 = "d35aff56cf06e83c87e67cd3d45be04ff996e792b9651ccd5d43a50a4d945c80"
+binary_test_sha256 = "3e1ea9120334ea6114a821554ab5b024b3042b7767b392760b197755fe4a684e"
+binary_corpus_sha256 = "022162ce5ca82a80f40d7ce687bb1b436a8d7e053573a3687476bdd1395b0abb"
+agency12_dataset_sha256 = "dd5b805c0f396880887f2e6435f5c1c8a2b0c12889408e966b6a476ba72fd5de"
+
+[cleaning]
+min_text_len = 5
+min_words = 2
+max_words = 500
+max_unrecoverable_ratio = 0.03
+seed = 42
+
+[binary]
+samples_per_class = 10000
+val_fraction = 0.10
+test_fraction = 0.20
+exclude_labels = ["Талархал"]
+
+[binary.label_map]
+"Санал хүсэлт" = "Neutral"
+"Өргөдөл" = "Neutral"
+"Шүүмжлэл" = "Negative"
+"Гомдол" = "Negative"
+
+[agency12]
+test_fraction = 0.20
