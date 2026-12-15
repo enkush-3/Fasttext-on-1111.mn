@@ -1,0 +1,26 @@
+{
+  "validation": {
+    "accuracy": 0.8703007518796992,
+    "micro_precision": 0.8703007518796992,
+    "micro_recall": 0.8703007518796992,
+    "micro_f1": 0.8703007518796992,
+    "macro_precision": 0.8623569502952838,
+    "macro_recall": 0.8595755072186742,
+    "macro_f1": 0.8595836423302754,
+    "weighted_precision": 0.8688584117935927,
+    "weighted_recall": 0.8703007518796992,
+    "weighted_f1": 0.8682746662492671,
+    "epoch": 17,
+    "oov": {
+      "tokens": 37959,
+      "oov_count": 654,
+      "unique_oov_count": 629,
+      "oov_rate": 0.017229115624753023,
+      "baseline_unk_count": 654,
+      "resolved_oov_count": 649,
+      "resolved_oov_types": 625,
+      "remaining_unk_count": 5,
+      "remaining_unk_rate": 0.00013172106746753076
+    }
+  }
+}
