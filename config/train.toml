@@ -1,0 +1,61 @@
+# 11-11.mn FastText pipeline — Best Tuned Training Configuration
+# Winning hyperparameters from tuning & FastText FT1/FT2/FT3 screening campaigns:
+# - Embedding: Custom FastText FT1 (Skip-gram, 300d, 5-char n-grams, frozen)
+# - Encoder:   2-layer packed BiLSTM [300, 150] (H1 ablation winner)
+# - Pooling:   E1 (Masked Mean), E2 (Additive), E3 (SDPA Query), E4 (4-Head Query)
+
+[paths]
+processed_dir = "data/processed"
+artifacts_dir = "artifacts"
+outputs_dir = "outputs"
+logs_dir = "logs"
+archive_dir = "outputs/archive"
+
+[protocol]
+seed = 42
+repeat_seeds = [42, 123, 2024, 2026, 777]
+folds = 5
+
+[fasttext]
+vector_size = 300
+sg = 1
+window = 5
+negative = 10
+min_n = 5
+max_n = 5
+min_count = 1
+epochs = 10
+bucket = 2000000
+workers = 4
+hs = 0
+
+[bilstm]
+hidden_sizes = [300, 150]
+max_len = 255
+spatial_dropout = 0.2
+inter_layer_dropout = 0.2
+dense_dim = 150
+dropout = 0.5
+freeze_embedding = true
+lr = 0.001
+batch_size = 32
+epochs = 50
+patience = 5
+grad_clip_norm = 1.0
+label_smoothing = 0.0
+weight_decay = 0.0
+
+[attention]
+additive_dim = 300
+query_dim = 300
+projection_dim = 300
+heads = 4
+dropout = 0.0
+
+[longtext]
+seed = 42
+folds = 5
+max_len = 500
+
+[training]
+device = "auto"
