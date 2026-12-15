@@ -1,0 +1,323 @@
+{
+  "identity": {
+    "dataset_sha256": "36505603be6c69aeb0ed998465c4d2b765bc939ec2f53bad260b40ab6d91e3af",
+    "task": "binary",
+    "protocol": "holdout",
+    "seed": 42,
+    "fold": null,
+    "split_sha256": "8562d141bd2972e68538ee508109c6d567a1741adde8148a7241b3d4574efeb0",
+    "corpus_sha256": "463a24f3e69d552cdbfce190ee339b975a71c8cdb71aec2b6e7d742ca6bab114",
+    "source_sha256": "8eb8acbfbc7ab3762469a1c48ed929dda753c2faf22e934a08b38fbdb65b197d",
+    "config_sha256": "4c2b7c77aebc694652e14cf65cc38ee778a5d7ee20b05daa96e766cd6818adbd",
+    "cache_sha256": "f773323944a03be51065f2e06ee6bdb4ea56042381f02a8e770255e3309c2bca",
+    "model": "e1",
+    "embedding_sha256": "983ab7dd4c67a65c60c2c396327f64b6b1ceb9ad24251d0139d8e8294f5066d1",
+    "vocab_size": 71918,
+    "job_sha256": "d1d93f5550b6529b0d61cfa9e9bd454e2380a56624282c7863ee24074900765a"
+  },
+  "settings": {
+    "fasttext": {
+      "vector_size": 300,
+      "sg": 1,
+      "window": 5,
+      "negative": 10,
+      "min_n": 5,
+      "max_n": 5,
+      "min_count": 1,
+      "epochs": 10,
+      "bucket": 2000000,
+      "workers": 4,
+      "hs": 0
+    },
+    "bilstm": {
+      "hidden_sizes": [
+        300,
+        150
+      ],
+      "max_len": 255,
+      "spatial_dropout": 0.2,
+      "inter_layer_dropout": 0.2,
+      "dense_dim": 150,
+      "dropout": 0.5,
+      "freeze_embedding": true,
+      "lr": 0.001,
+      "batch_size": 32,
+      "epochs": 50,
+      "patience": 5,
+      "grad_clip_norm": 1.0,
+      "label_smoothing": 0.0,
+      "weight_decay": 0.0
+    },
+    "attention": {
+      "additive_dim": 300,
+      "query_dim": 300,
+      "projection_dim": 300,
+      "heads": 4,
+      "dropout": 0.0
+    }
+  },
+  "split": {
+    "dataset_sha256": "36505603be6c69aeb0ed998465c4d2b765bc939ec2f53bad260b40ab6d91e3af",
+    "task": "binary",
+    "protocol": "holdout",
+    "seed": 42,
+    "fold": null,
+    "split_sha256": "8562d141bd2972e68538ee508109c6d567a1741adde8148a7241b3d4574efeb0",
+    "corpus_sha256": "463a24f3e69d552cdbfce190ee339b975a71c8cdb71aec2b6e7d742ca6bab114",
+    "partition_sha256": {
+      "train": "80973140f1b7fe1db643c49074c3aa692deb5dc6bded6e688fd2132746910744",
+      "val": "59ab6ce5ef91035ca7d6a9a45524f725ba3059e51062ad8546d51c9470b44f48",
+      "test": "f3e65a9634615536b168df5349341b17ebef7324fdb7a0d2df3a2649aeda5473",
+      "fixed_test_file": "f6eff82164756db528dca27a43969fcd9ff5a7f4c134f1fb8469004f60639355"
+    },
+    "rows": {
+      "train": 14000,
+      "val": 2000,
+      "test": 4000
+    },
+    "class_year": {
+      "train": [
+        {
+          "label_name": "Negative",
+          "year": "2012",
+          "rows": 472
+        },
+        {
+          "label_name": "Negative",
+          "year": "2013",
+          "rows": 1306
+        },
+        {
+          "label_name": "Negative",
+          "year": "2014",
+          "rows": 1436
+        },
+        {
+          "label_name": "Negative",
+          "year": "2015",
+          "rows": 1346
+        },
+        {
+          "label_name": "Negative",
+          "year": "2016",
+          "rows": 1788
+        },
+        {
+          "label_name": "Negative",
+          "year": "2017",
+          "rows": 422
+        },
+        {
+          "label_name": "Negative",
+          "year": "2018",
+          "rows": 230
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2012",
+          "rows": 906
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2013",
+          "rows": 1988
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2014",
+          "rows": 1467
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2015",
+          "rows": 1139
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2016",
+          "rows": 1068
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2017",
+          "rows": 372
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2018",
+          "rows": 60
+        }
+      ],
+      "val": [
+        {
+          "label_name": "Negative",
+          "year": "2012",
+          "rows": 68
+        },
+        {
+          "label_name": "Negative",
+          "year": "2013",
+          "rows": 187
+        },
+        {
+          "label_name": "Negative",
+          "year": "2014",
+          "rows": 205
+        },
+        {
+          "label_name": "Negative",
+          "year": "2015",
+          "rows": 192
+        },
+        {
+          "label_name": "Negative",
+          "year": "2016",
+          "rows": 255
+        },
+        {
+          "label_name": "Negative",
+          "year": "2017",
+          "rows": 60
+        },
+        {
+          "label_name": "Negative",
+          "year": "2018",
+          "rows": 33
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2012",
+          "rows": 129
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2013",
+          "rows": 284
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2014",
+          "rows": 210
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2015",
+          "rows": 163
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2016",
+          "rows": 153
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2017",
+          "rows": 53
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2018",
+          "rows": 8
+        }
+      ],
+      "test": [
+        {
+          "label_name": "Negative",
+          "year": "2012",
+          "rows": 135
+        },
+        {
+          "label_name": "Negative",
+          "year": "2013",
+          "rows": 373
+        },
+        {
+          "label_name": "Negative",
+          "year": "2014",
+          "rows": 410
+        },
+        {
+          "label_name": "Negative",
+          "year": "2015",
+          "rows": 385
+        },
+        {
+          "label_name": "Negative",
+          "year": "2016",
+          "rows": 511
+        },
+        {
+          "label_name": "Negative",
+          "year": "2017",
+          "rows": 120
+        },
+        {
+          "label_name": "Negative",
+          "year": "2018",
+          "rows": 66
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2012",
+          "rows": 259
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2013",
+          "rows": 568
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2014",
+          "rows": 420
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2015",
+          "rows": 325
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2016",
+          "rows": 305
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2017",
+          "rows": 106
+        },
+        {
+          "label_name": "Neutral",
+          "year": "2018",
+          "rows": 17
+        }
+      ]
+    },
+    "corpus_audit": {
+      "corpus_rows": 65671,
+      "train_rows": 14000,
+      "validation_rows": 2000,
+      "final_rows": 4000,
+      "train_covered": 14000,
+      "validation_overlap": {
+        "row_id": 0,
+        "text_hash": 0
+      },
+      "final_overlap": {
+        "row_id": 0,
+        "text_hash": 0
+      },
+      "normalized_duplicates": 0,
+      "b2_base_rows": 71671,
+      "b2_held_out_rows_removed": 6000,
+      "a12_train_hashes_added": 0,
+      "split_test_rows": 4000,
+      "reserved_test_rows": 4000
+    }
+  },
+  "validation_sha256": "bd634cb45f2157454bcbd7504323d9b6f2eb17dcbf996f3d5ffbebbda2a1a317",
+  "files": {
+    "best_model.pt": "3666437a9ef9ab43d7ee07b197f8db9328b82d8efa25be7ba5d0724624827681",
+    "history.csv": "bc23fd3e0463f554f50b4357e7647ed8a8e5c25d310e1598d2f6f1dbd96b86da"
+  }
+}
