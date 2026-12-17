@@ -1,162 +1,112 @@
-# 11-11.mn FastText + BiLSTM + Attention Pipeline
+# FastText + BiLSTM Attention Pooling on 11-11.mn
 
-Монгол кирилл иргэдийн санал хүсэлтийг (`11-11.mn`) **Custom FastText (FT1) → 2-давхар Packed BiLSTM [300, 150] → Attention / Pooling (E1–E4)** архитектураар ангилах судалгаа болон inference pipeline.
+Parameter-efficient Mongolian citizen complaint classification on the **11-11.mn** dataset using **FastText** embeddings and a **2-layer BiLSTM**, comparing four word-level pooling mechanisms (`E1`–`E4`).
 
----
+[![Dataset](https://img.shields.io/badge/Dataset-Kaggle_11--11.mn-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/enqush/mongolian-government-agency-1111mn-dataset)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 
-## 1. Даалгавар ба Өгөгдөл
-
-Эх өгөгдөл нь [`data/raw/1111_dataset.csv`](data/raw/1111_dataset.csv) бөгөөд [`config/preprocessing.toml`](config/preprocessing.toml) тохиргооны дагуу кодчилол сэргээх, HTML/URL цэвэрлэх, монгол кирилл шүүх (`min_text_len = 5`, `2–500` үг) болон SHA-256 баталгаажуулалт хийж хоёр даалгаварт бэлтгэнэ:
-
-- **Binary (2 ангилал):** `Negative` (*Гомдол*, *Шүүмжлэл*) ба `Neutral` (*Санал хүсэлт*, *Өргөдөл*); *Талархал* ангиллыг хасна. Ангилал бүрд 10,000 мөр (нийт 20,000; Holdout хуваалт: `14,000 train / 2,000 val / 4,000 test`).
-- **Agency12 (12 төрийн байгууллага):** УБЕГ, ЦЕГ, Сангийн яам, ТЕГ, НДЕГ, ЗТХЯ, МХЕГ, ХХЗХ, ЭХЯ, ШӨХТГ, ХХААХҮЯ, ХЗДХЯ (5-fold CV хуваалт бүрд: `7,452 train / 1,064 val / 2,129 test`).
+> **Монгол товч тайлбар:** Энэхүү төсөл нь Монгол Улсын Засгийн газрын **11-11.mn** төвийн иргэдийн өргөдөл, гомдлын өгөгдлийг **FastText** (үгний хэсэг/subword түвшний дүрслэл) болон **2-давхар BiLSTM** ашиглан ангилж, дөрвөн өөр pooling механизмын (`Masked Mean`, `Additive Attention`, `Scaled Dot-Product Query`, `4-Head Query`) нарийвчлал ба параметрийн үр ашгийг харьцуулан судалсан болно.
 
 ---
 
-## 2. Загварын Архитектур
+## Motivation
 
-Бүх тохиргоо [`config/train.toml`](config/train.toml)-д хадгалагдсан:
+Mongolian is an agglutinative, low-resource language where everyday citizen complaints frequently contain rich suffixes and informal typos. Rather than relying on heavy pretrained transformers, this repository evaluates a lightweight architecture tailored for modest compute budgets:
 
-1. **Embedding (FT1 — Frozen):** Custom FastText Skip-gram (`sg=1`, `vector_size=300`, `window=5`, `negative=10`, `min_n=max_n=5`, `epochs=10`), сургалтын явцад царцаасан (`freeze_embedding=true`).
-2. **Encoder:** 2-давхар packed Bidirectional LSTM (`hidden_sizes=[300, 150]`, `spatial_dropout=0.2`, `inter_layer_dropout=0.2`, `max_len=255`, LongText дээр `max_len=500`).
-3. **Pooling / Attention хувилбарууд (4 загвар):**
-   - **E1** — `MaskedMean`: padding-ийг хассан дундаж pooling
-   - **E2** — `AdditiveAttention`: Bahdanau төрлийн additive attention (`dim=300`)
-   - **E3** — `DotProductPooling`: суралцдаг query вектортой Scaled Dot-Product Attention (`dim=300`)
-   - **E4** — `MultiheadQueryPooling`: 4 толгойтой Multi-Head Query Attention (`heads=4`, `dim=300`)
-4. **Classifier Head:** `Linear(300 → 150) + ReLU + Dropout(0.5) + Linear(150 → num_classes)` (`Adam`, `lr=0.001`, `batch_size=32`, `epochs=50`, `patience=5`, `grad_clip_norm=1.0`).
+- **FastText embeddings** handle morphological variation and out-of-vocabulary typos via character n-grams.
+- **2-layer BiLSTM** captures sequential context without heavy VRAM overhead.
+- **Controlled pooling comparison (`E1`–`E4`)** isolates the effect of pooling capacity and query-based attention over token hidden states.
 
 ---
 
-## 3. Төслийн Бүтэц
+## Dataset
+
+Data is sourced from the [Mongolian Government Agency 11-11.mn Dataset on Kaggle](https://www.kaggle.com/datasets/enqush/mongolian-government-agency-1111mn-dataset).
+
+- **Domain:** Public citizen complaints and service requests (Mongolian text).
+- **Task:** Text classification *(update here with final target setup, e.g., complaint types / agency classification / binary setup, and exact train-val-test split sizes)*.
+- **Preprocessing note:** Embeddings and vectorizers are fit strictly on the training split to prevent data leakage.
+
+---
+
+## Pooling Experiments (`E1`–`E4`)
+
+All neural variants share the same FastText + 2-layer BiLSTM backbone and differ only in the pooling module (see `attention.py`).
+
+| ID | Pooling Mechanism | Pooling Params | Macro-F1 | Accuracy | Notes |
+|----|-------------------|---------------:|---------:|---------:|-------|
+| `Baseline` | TF-IDF + SVM *(remove if in separate repo)* | — | — | — | Linear baseline |
+| `E1` | Masked Mean Pooling | 0 | — | — | Parameter-free average over valid tokens |
+| `E2` | Additive Attention | 90,600 | — | — | Learnable context vector scoring |
+| `E3` | Scaled Dot-Product Query | 300 | — | — | Single learnable query vector |
+| `E4` | 4-Head Query Attention | 361,500 | — | — | Includes 1,200 bias parameters |
+
+---
+
+## Project Structure
+
+*(Illustrative layout — replace paths below with your actual repository tree.)*
 
 ```text
 Fasttext-on-1111.mn/
-├── main.py                       # Үндсэн CLI entrypoint (src/main.py руу дамжуулна)
-├── predict.py                    # Таамаглалын CLI entrypoint (src/predict/predictor.py)
-├── requirements.txt              # Python сангийн шаардлага
-├── config/
-│   ├── preprocessing.toml        # Өгөгдөл цэвэрлэх, хуваах, SHA-256 тохиргоо
-│   ├── train.toml                # FastText FT1, BiLSTM, E1–E4, LongText тохиргоо
-│   └── predict.toml              # Inference-ийн анхдагч тохиргоо
-├── data/
-│   └── raw/1111_dataset.csv      # Эх өгөгдөл
-├── models/                       # Хадгалсан 8 шилдэг загварын checkpoint
-│   ├── binary/{e1,e2,e3,e4}/     # Binary holdout шилдэг загварууд
-│   └── agency12/{e1,e2,e3,e4}/   # Agency12 5-fold CV-ийн шилдэг fold загварууд
-├── docs/
-│   ├── paper/Fasttext-on-1111.mn.docx
-│   ├── ppt/Fasttext-on-1111.mn.pptx
-│   └── fasttext_embedding_comparison.png
-├── scripts/
-│   ├── _common.sh                # Python орчин сонгогч
-│   ├── prepare.sh                # Өгөгдөл бэлтгэх
-│   ├── smoke.sh                  # Dry-run / smoke шалгалт
-│   ├── train.sh                  # Сургалт
-│   ├── evaluate.sh               # Test үнэлгээ
-│   ├── predict.sh                # Шинэ текст дээр таамаглал хийх
-│   └── analyze.sh                # Post-hoc шинжилгээ ба тайлан
-└── src/
-    ├── main.py                   # CLI команд удирдлага
-    ├── preprocessing/            # Текст цэвэрлэгээ, dataset хуваалт (cleaner, dataset, text)
-    ├── models/                   # FastText builder, BiLSTM, Attention (E1–E4)
-    ├── train/                    # Trainer, evaluation, experiment, reporting, longtext/
-    ├── predict/                  # Inference болон checkpoint ачаалагч
-    ├── analysis/                 # Summarize, length, fixed-length, attention diagnostics/temperature, paper_audit
-    └── utils/                    # Config, I/O, logging, run_context
+├── src/
+│   ├── attention.py        # E1–E4 pooling implementations
+│   ├── dataset.py          # Data loading, cleaning, and splits
+│   ├── model.py            # FastText + 2-layer BiLSTM classifier
+│   └── train.py            # Training and evaluation entrypoint
+├── notebooks/              # Exploratory analysis and error inspection
+├── assets/                 # Figures (F1 comparison, attention heatmaps)
+├── requirements.txt
+└── README.md
 ```
 
-> **Тэмдэглэл:** Ажиллуулах үед үүсэх `data/processed/`, `artifacts/`, `outputs/`, `logs/` хавтаснууд `.gitignore`-т орсон бөгөөд шаардлагатай үед автоматаар үүснэ.
-
 ---
 
-## 4. Хадгалсан Шилдэг Загварууд (`models/`)
+## Getting Started
 
-`models/` хавтас дотор **2 даалгавар × 4 загвар = 8** шилдэг checkpoint (`best_model.pt`, `config.json`, `metrics.json`, `history.csv`) хадгалагдсан (`agency12` нь 5-fold CV-ээс validation Macro-F1 хамгийн өндөр гарсан fold-оор сонгогдсон):
-
-| Task | Model | Протокол / Fold | Best Epoch | Val Accuracy | Val Macro-F1 | Test Accuracy | Test Macro-F1 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **binary** | `E1` | Holdout | 9 | 0.7345 | 0.7343 | 0.7078 | 0.7076 |
-| **binary** | `E2` | Holdout | 6 | 0.7380 | 0.7380 | 0.7135 | 0.7135 |
-| **binary** | `E3` | Holdout | 6 | 0.7360 | 0.7358 | 0.7100 | 0.7096 |
-| **binary** | `E4` | Holdout | 6 | **0.7420** | **0.7418** | **0.7145** | **0.7142** |
-| **agency12** | `E1` | 5-fold CV (Fold 1) | 12 | **0.8741** | **0.8661** | — | — |
-| **agency12** | `E2` | 5-fold CV (Fold 5) | 8 | 0.8665 | 0.8593 | — | — |
-| **agency12** | `E3` | 5-fold CV (Fold 4) | 17 | 0.8703 | 0.8596 | — | — |
-| **agency12** | `E4` | 5-fold CV (Fold 5) | 12 | 0.8675 | 0.8627 | — | — |
-
-> **Анхаарах зүйл (FastText Embedding Cache):** `best_model.pt` файлууд нь хэмжээг бага байлгах үүднээс царцаасан `embedding.weight` матрицыг давхар хадгалдаггүй. Шинэ текст дээр `predict.sh` ажиллуулахын тулд харгалзах FastText embedding cache (`artifacts/embeddings/<task>/<protocol>/<spec_hash>/`) шаардлагатай тул цэвэр орчинд эхлээд `prepare.sh` ба `train.sh` ажиллуулж cache-аа үүсгэнэ.
-
----
-
-## 5. Орчин Бэлтгэх
-
-Python 3.11+ болон PyTorch шаардлагатай:
+### 1. Clone & install dependencies
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+git clone [https://github.com/enkush-3/Fasttext-on-1111.mn.git](https://github.com/enkush-3/Fasttext-on-1111.mn.git)
+cd Fasttext-on-1111.mn
+python -m venv .venv
+source .venv/bin/activate   # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-*(Хэрэв тусгай Python ашиглах бол `PYTHON_BIN=/path/to/python bash scripts/...` байдлаар өгч болно.)*
+### 2. Prepare data
 
----
+Download the dataset from [Kaggle](https://www.kaggle.com/datasets/enqush/mongolian-government-agency-1111mn-dataset) and place the raw file(s) in your configured data directory (e.g., `data/raw/`).
 
-## 6. Ашиглах Командууд
+### 3. Run training & evaluation
 
-### 1) Өгөгдөл бэлтгэх (`data/processed/`)
+*(Replace command arguments with the exact CLI flags from your training script.)*
+
 ```bash
-bash scripts/prepare.sh --task all
-```
-
-### 2) Dry-run / Smoke шалгалт
-```bash
-bash scripts/smoke.sh
-```
-
-### 3) Сургалт ба Үнэлгээ
-```bash
-# Binary — Holdout (E1–E4 бүх загвар)
-bash scripts/train.sh --task binary --protocol holdout --model all --device auto
-bash scripts/evaluate.sh --task binary --protocol holdout --model all --device auto
-
-# Agency12 — 5-fold Cross-Validation
-bash scripts/train.sh --task agency12 --protocol cv --model all --device auto
-bash scripts/evaluate.sh --task agency12 --protocol cv --model all --device auto
-```
-
-Сургалтын гаралт `artifacts/<run_type>/<YYYY-MM>/<DD>/<NNN>/` хавтас дотор хадгалагдаж, хамгийн сүүлийн замыг `artifacts/<run_type>/latest.json`-д бичнэ.
-
-### 4) Шинэ текст дээр таамаглал хийх
-```bash
-# Хамгийн сүүлийн сургагдсан run-аас таамаглах
-bash scripts/predict.sh --text "Эмнэлгийн үйлчилгээ удаашралтай байна." --task binary --model e4
-
-# Тодорхой checkpoint хавтас зааж таамаглах (artifacts/embeddings бэлэн үед)
-bash scripts/predict.sh --checkpoint models/binary/e4 --text "Эмнэлгийн үйлчилгээ удаашралтай байна."
-
-# Файлаас уншиж таамаглах
-bash scripts/predict.sh --file input.txt --task agency12 --model e1 --run-type cv
-```
-
-### 5) Нэмэлт тайлан, шинжилгээ ба LongText
-```bash
-# Нэгдсэн тайлан гаргах
-python3 main.py report --task all --protocol holdout
-
-# Post-hoc шинжилгээнүүд (summarize | length | fixed-length | petition-sensitivity |
-# long-text-feasibility | percentile-feasibility | attention-diagnostics | attention-temperature)
-bash scripts/analyze.sh summarize
-
-# Binary LongText (max_len=500) CLI
-python3 main.py longtext --help
+python train.py --pooling mean          # E1: Masked Mean
+python train.py --pooling additive      # E2: Additive Attention
+python train.py --pooling dot_query     # E3: Scaled Dot-Product Query
+python train.py --pooling multihead     # E4: 4-Head Query Attention
 ```
 
 ---
 
-## 7. Баримт бичиг ба Харьцуулалт
+## Results & Analysis
 
-- Эрдэм шинжилгээний өгүүлэл: [`docs/paper/Fasttext-on-1111.mn.docx`](docs/paper/Fasttext-on-1111.mn.docx)
-- Илтгэл (PPTX): [`docs/ppt/Fasttext-on-1111.mn.pptx`](docs/ppt/Fasttext-on-1111.mn.pptx)
-- FastText embedding харьцуулалтын зураг: [`docs/fasttext_embedding_comparison.png`](docs/fasttext_embedding_comparison.png)
+*(Add 2–4 concise bullet takeaways once final metrics are inserted — for example:)*
+
+- Compare `E1` (0 pooling params) vs. `E2`–`E4` on minority classes and rare typos.
+- Highlight attention entropy / weight concentration patterns across short vs. long complaints.
+- Embed comparison chart here once exported:
+
+```markdown
+![Pooling comparison](docs/figures/pooling_comparison.png)
+```
+
+---
+
+## References
+
+- Yang et al. (2016) — Hierarchical / additive attention weighting
+- Shen et al. (2018) — Attention-based sequence pooling
+- Lee et al. (2019), Adhikari et al. (2019), Galassi et al. (2020) — Query/multi-head pooling and attention evaluation in NLP
